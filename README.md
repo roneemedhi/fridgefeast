@@ -6,12 +6,6 @@ Turn ingredients you already have into practical recipes, substitutions and a sh
 
 **Full Executive Portfolio: [productbyronee.me](https://productbyronee.me)**
 
-## Preview
-
-![Desktop preview](docs/preview-desktop.png)
-
-![Phone preview](docs/preview-phone.png)
-
 ## Overview
 
 Free ingredient-to-recipe planner with diet and time filters, pantry checks, favourites and export. It is an original free local-first web app inspired by a general feature category, not a clone and not affiliated with any site mentioned in the source catalogue. No payment, no server account and no password. Optional profile is stored only in the browser.
