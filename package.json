@@ -1,0 +1,11 @@
+{
+  "name": "fridgefeast",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "Free ingredient-to-recipe planner with diet and time filters, pantry checks, favourites and export.",
+  "scripts": {
+    "test": "node --test"
+  }
+}
