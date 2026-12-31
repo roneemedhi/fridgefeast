@@ -1,17 +1,200 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FridgeFeast</title><meta name="description" content="Turn ingredients you already have into practical recipes, substitutions and a shopping list."><style>:root{--bg:#f0fdf4;--card:#fff;--ink:#052e16;--line:#bbf7d0;--input:#f7fee7;--accent:#16a34a;--hero:linear-gradient(135deg,#14532d,#16a34a,#84cc16)}*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink)}header{display:flex;justify-content:space-between;gap:20px;padding:34px clamp(18px,5vw,64px);background:var(--hero);color:white}h1{font-size:clamp(2.2rem,6vw,4.8rem);line-height:.95;margin:.1em 0}.eyebrow{text-transform:uppercase;letter-spacing:.16em;font-weight:800}main{padding:24px clamp(18px,5vw,64px);display:grid;gap:20px}.card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:22px;box-shadow:0 18px 50px #0002}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}label{display:grid;gap:6px;font-weight:700}input,select,textarea{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--input);color:var(--ink)}button{border:0;border-radius:999px;padding:12px 18px;background:var(--accent);color:white;font-weight:800;cursor:pointer}button.secondary{background:var(--ink)}.profile{display:flex;flex-wrap:wrap;gap:10px;align-items:end;padding:14px clamp(18px,5vw,64px);background:var(--card);border-bottom:1px solid var(--line)}.profile label{min-width:220px}footer{padding:24px;text-align:center}footer a{color:inherit}.dark{--bg:#0d1020;--card:#171b31;--ink:#f5f3ff;--line:#39406b;--input:#10142a}@media(max-width:640px){header{flex-direction:column}button{width:100%}.profile button{width:auto}}.chip{display:inline-block;padding:7px 11px;border-radius:999px;background:#dcfce7;color:#14532d;margin:3px;font-weight:700}
-/* release fixes 2026-12-30: no stretched pills, visible controls, initial states */
-header{align-items:flex-start}
-#theme{align-self:flex-start;flex:0 0 auto;height:44px;min-height:44px;padding:0 20px;line-height:1}
-button{align-self:start;justify-self:start;min-height:44px;height:auto;line-height:1.2}
-.grid>button{width:auto}
-input,select,textarea{min-height:44px}
-input[type=color]{height:48px;min-height:48px;padding:4px;cursor:pointer}
-input[type=range]{min-height:32px;padding:0;accent-color:var(--accent)}
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FridgeFeast</title>
+<meta name="description" content="Turn ingredients you already have into practical recipes, substitutions and a shopping list.">
+<script>
+/* Theme init before first paint: saved choice wins, else OS preference. No FOUC. */
+(function () {
+  var theme = null;
+  try { theme = localStorage.getItem('theme'); } catch (e) { /* storage unavailable */ }
+  if (theme !== 'dark' && theme !== 'light') {
+    theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  }
+  document.documentElement.dataset.theme = theme;
+  document.documentElement.style.colorScheme = theme;
+})();
+</script>
+<style>
+:root{
+  color-scheme:light;
+  --bg:#f0fdf4; --card:#ffffff; --ink:#052e16; --muted:#365314;
+  --line:#4d7c0f; --input:#f7fee7;
+  --accent:#166534; --accent-hover:#14532d; --on-accent:#ffffff;
+  --secondary:#052e16; --secondary-hover:#14532d; --on-secondary:#ffffff;
+  --chip-bg:#dcfce7; --chip-ink:#14532d;
+  --hero:linear-gradient(135deg,#14532d,#166534,#15803d); --on-hero:#ffffff;
+  --focus:#b91c1c; --focus-on-hero:#fde68a;
+  --shadow:0 18px 50px rgb(5 46 22 / .16);
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#071a10; --card:#0e2a1a; --ink:#ecfdf5; --muted:#a7f3d0;
+  --line:#22c55e; --input:#0a2114;
+  --accent:#22c55e; --accent-hover:#4ade80; --on-accent:#052e16;
+  --secondary:#ecfdf5; --secondary-hover:#bbf7d0; --on-secondary:#052e16;
+  --chip-bg:#14532d; --chip-ink:#dcfce7;
+  --hero:linear-gradient(135deg,#052e16,#14532d,#166534); --on-hero:#ffffff;
+  --focus:#facc15; --focus-on-hero:#fde68a;
+  --shadow:0 18px 50px rgb(0 0 0 / .45);
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+.shell{width:min(1200px,100%);margin-inline:auto}
+header{background:var(--hero);color:var(--on-hero)}
+.header-inner{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;padding:34px clamp(18px,5vw,64px)}
+h1{font-size:clamp(2.2rem,6vw,4.8rem);line-height:.95;margin:.1em 0}
+h2{margin:.1em 0 .5em}
+h3{margin:.1em 0 .4em}
+.eyebrow{text-transform:uppercase;letter-spacing:.16em;font-weight:800}
+main{padding:24px clamp(18px,5vw,64px);display:grid;gap:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:22px;box-shadow:var(--shadow)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:16px}
+label{display:grid;gap:6px;font-weight:700}
 label>span{font-weight:800}
-.empty-state{border:2px dashed var(--line);border-radius:24px;padding:28px;text-align:center;background:var(--card)}
-.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
-@media(max-width:640px){.grid>button{width:100%}#theme{width:auto}}
-</style></head><body><header><div><p class="eyebrow">Free forever · No paywall · Local-first</p><h1>FridgeFeast</h1><p>Turn ingredients you already have into practical recipes, substitutions and a shopping list.</p></div><button id="theme" aria-label="Toggle theme">Theme</button></header><div class="profile"><label>Free local profile <input id="profileName" placeholder="Your name"></label><button id="saveProfile">Save locally</button><span id="profileState">Free access, no account needed. Profile stays in this browser.</span></div><main><section class="card grid"><label>Ingredients, comma separated<textarea id="ingredients" rows="4">rice, eggs, spinach, garlic, lemon</textarea></label><label>Diet<select id="diet"><option>Any</option><option>Vegetarian</option><option>Vegan</option><option>High protein</option></select></label><label>Time<select id="time"><option>15 minutes</option><option>30 minutes</option><option>60 minutes</option></select></label><button id="cook">Create recipes</button><button id="save" class="secondary">Save favourite</button><button id="export" class="secondary">Download plan</button></section><section id="recipes" class="grid"><article class="card"><h3>Golden skillet bowl</h3><p>Any · 15 minutes</p><p>Sauté aromatics, add rice, eggs, spinach, garlic, season, finish with lemon or herbs.</p><small>Check pantry: olive oil, salt, black pepper</small></article><article class="card"><h3>Comfort soup</h3><p>Any · 15 minutes</p><p>Simmer rice, eggs, spinach, garlic in stock or water, blend partly, add protein or beans.</p><small>Check pantry: olive oil, salt, black pepper</small></article><article class="card"><h3>Fresh wrap plate</h3><p>Any · 15 minutes</p><p>Chop rice, eggs, spinach, garlic, toss with a sharp dressing, serve in wraps or over grains.</p><small>Check pantry: olive oil, salt, black pepper</small></article></section><section class="card"><h2>Saved favourite</h2><p id="saved">No favourite saved yet. Create recipes above, then choose Save favourite and it will appear here.</p></section></main><footer>© Ronee Medhi · <a href="https://productbyronee.me">productbyronee.me</a> · <a href="https://www.linkedin.com/in/roneemedhi">LinkedIn</a></footer><script type="module">const pn=document.querySelector('#profileName'),ps=document.querySelector('#profileState');pn.value=localStorage.getItem('profileName')||'';if(pn.value)ps.textContent='Welcome back, '+pn.value+'. Free local profile active.';document.querySelector('#saveProfile').onclick=()=>{localStorage.setItem('profileName',pn.value.trim());ps.textContent=pn.value.trim()?'Welcome, '+pn.value.trim()+'. Saved only in this browser.':'Free access, no account needed.'};const themeBtn=document.querySelector('#theme');themeBtn.onclick=()=>{document.body.classList.toggle('dark');localStorage.setItem('theme',document.body.classList.contains('dark')?'dark':'light')};if(localStorage.getItem('theme')==='dark')document.body.classList.add('dark');
-function parseIngredients(s){return[...new Set(s.toLowerCase().split(/[,
-]/).map(x=>x.trim()).filter(Boolean))]}function recipes(items,diet,time){const base=items.slice(0,4).join(', ')||'seasonal vegetables';return[{title:'Golden skillet bowl',time,steps:`Sauté aromatics, add ${base}, season, finish with lemon or herbs.`},{title:'Comfort soup',time,steps:`Simmer ${base} in stock or water, blend partly, add protein or beans.`},{title:'Fresh wrap plate',time,steps:`Chop ${base}, toss with a sharp dressing, serve in wraps or over grains.`}].map(r=>({...r,diet,missing:['olive oil','salt','black pepper']}))}
-const $=id=>document.querySelector('#'+id);let current=[];function render(){const items=parseIngredients($('ingredients').value);current=recipes(items,$('diet').value,$('time').value);$('recipes').innerHTML=current.map(r=>`<article class="card"><h3>${r.title}</h3><p>${r.diet} · ${r.time}</p><p>${r.steps}</p><p>${items.map(i=>`<span class="chip">${i}</span>`).join('')}</p><small>Check pantry: ${r.missing.join(', ')}</small></article>`).join('')}$('cook').onclick=render;$('save').onclick=()=>{localStorage.setItem('fridgefeast',current[0].title);$('saved').textContent=current[0].title};$('export').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([current.map(r=>r.title+'\n'+r.steps).join('\n\n')]),{type:'text/plain'});a.download='fridgefeast.txt';a.click()};$('saved').textContent=localStorage.getItem('fridgefeast')||'No favourite saved yet. Create recipes above, then choose Save favourite and it will appear here.';render();</script></body></html>
+input,select,textarea{width:100%;min-height:44px;padding:12px;border-radius:12px;border:2px solid var(--line);background:var(--input);color:var(--ink);font:inherit;font-size:1rem;font-weight:400}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:1}
+button{border:0;border-radius:999px;padding:12px 18px;background:var(--accent);color:var(--on-accent);font:inherit;font-size:1rem;font-weight:800;cursor:pointer;align-self:start;justify-self:start;min-height:44px;height:auto;line-height:1.2}
+button:hover{background:var(--accent-hover)}
+button.secondary{background:var(--secondary);color:var(--on-secondary)}
+button.secondary:hover{background:var(--secondary-hover)}
+#theme{align-self:flex-start;flex:0 0 auto;height:44px;min-height:44px;padding:0 20px;line-height:1}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+header :focus-visible{outline-color:var(--focus-on-hero)}
+.profile{background:var(--card);border-bottom:1px solid var(--line)}
+.profile-inner{display:flex;flex-wrap:wrap;gap:10px;align-items:end;padding:14px clamp(18px,5vw,64px)}
+.profile label{min-width:min(220px,100%)}
+.profile button{width:auto}
+#profileState{color:var(--muted)}
+.meta,.pantry{color:var(--muted)}
+.chip{display:inline-block;max-width:100%;padding:7px 11px;border-radius:999px;background:var(--chip-bg);color:var(--chip-ink);margin:3px;font-weight:700;overflow-wrap:anywhere}
+footer{padding:12px 24px;text-align:center}
+footer a{color:inherit;display:inline-flex;align-items:center;min-height:44px;padding:6px 8px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+@media(max-width:640px){
+  .header-inner{flex-direction:column}
+  button{width:100%}
+  #theme,.profile button{width:auto}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="shell header-inner">
+    <div>
+      <p class="eyebrow">Free forever · No paywall · Local-first</p>
+      <h1>FridgeFeast</h1>
+      <p>Turn ingredients you already have into practical recipes, substitutions and a shopping list.</p>
+    </div>
+    <button id="theme" type="button" aria-pressed="false">Dark theme</button>
+  </div>
+</header>
+<div class="profile">
+  <div class="shell profile-inner">
+    <label>Free local profile <input id="profileName" placeholder="Your name" autocomplete="name"></label>
+    <button id="saveProfile" type="button">Save locally</button>
+    <span id="profileState" aria-live="polite">Free access, no account needed. Profile stays in this browser.</span>
+  </div>
+</div>
+<main class="shell">
+  <section class="card grid" aria-label="Recipe builder">
+    <label>Ingredients, comma separated<textarea id="ingredients" rows="4">rice, eggs, spinach, garlic, lemon</textarea></label>
+    <label>Diet<select id="diet"><option>Any</option><option>Vegetarian</option><option>Vegan</option><option>High protein</option></select></label>
+    <label>Time<select id="time"><option>15 minutes</option><option>30 minutes</option><option>60 minutes</option></select></label>
+    <button id="cook" type="button">Create recipes</button>
+    <button id="save" type="button" class="secondary">Save favourite</button>
+    <button id="export" type="button" class="secondary">Download plan</button>
+  </section>
+  <section aria-labelledby="recipes-heading">
+    <h2 id="recipes-heading">Recipe ideas</h2>
+    <p id="recipeStatus" class="sr-only" role="status" aria-live="polite"></p>
+    <div id="recipes" class="grid">
+      <article class="card"><h3>Golden skillet bowl</h3><p class="meta">Any · 15 minutes</p><p>Sauté aromatics, add rice, eggs, spinach, garlic, season, finish with lemon or herbs.</p><small class="pantry">Check pantry: olive oil, salt, black pepper</small></article>
+      <article class="card"><h3>Comfort soup</h3><p class="meta">Any · 15 minutes</p><p>Simmer rice, eggs, spinach, garlic in stock or water, blend partly, add protein or beans.</p><small class="pantry">Check pantry: olive oil, salt, black pepper</small></article>
+      <article class="card"><h3>Fresh wrap plate</h3><p class="meta">Any · 15 minutes</p><p>Chop rice, eggs, spinach, garlic, toss with a sharp dressing, serve in wraps or over grains.</p><small class="pantry">Check pantry: olive oil, salt, black pepper</small></article>
+    </div>
+  </section>
+  <section class="card" aria-labelledby="saved-heading">
+    <h2 id="saved-heading">Saved favourite</h2>
+    <p id="saved" aria-live="polite">No favourite saved yet. Create recipes above, then choose Save favourite and it will appear here.</p>
+  </section>
+</main>
+<footer>© Ronee Medhi · <a href="https://productbyronee.me">productbyronee.me</a> · <a href="https://www.linkedin.com/in/roneemedhi">LinkedIn</a></footer>
+<script type="module">
+const store = {
+  get(key) { try { return localStorage.getItem(key); } catch (e) { return null; } },
+  set(key, value) { try { localStorage.setItem(key, value); } catch (e) { /* storage unavailable */ } }
+};
+const $ = id => document.querySelector('#' + id);
+
+/* Profile */
+const pn = $('profileName'), ps = $('profileState');
+pn.value = store.get('profileName') || '';
+if (pn.value) ps.textContent = 'Welcome back, ' + pn.value + '. Free local profile active.';
+$('saveProfile').onclick = () => {
+  store.set('profileName', pn.value.trim());
+  ps.textContent = pn.value.trim() ? 'Welcome, ' + pn.value.trim() + '. Saved only in this browser.' : 'Free access, no account needed.';
+};
+
+/* Theme toggle: data-theme on <html> was set pre-paint by the head script. */
+const themeBtn = $('theme');
+function syncThemeButton() {
+  themeBtn.setAttribute('aria-pressed', String(document.documentElement.dataset.theme === 'dark'));
+}
+themeBtn.onclick = () => {
+  const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  document.documentElement.dataset.theme = next;
+  document.documentElement.style.colorScheme = next;
+  store.set('theme', next);
+  syncThemeButton();
+};
+syncThemeButton();
+
+function parseIngredients(s) {
+  return [...new Set(s.toLowerCase().split(/[,\x0A]/).map(x => x.trim()).filter(Boolean))];
+}
+function recipes(items, diet, time) {
+  const base = items.slice(0, 4).join(', ') || 'seasonal vegetables';
+  return [
+    { title: 'Golden skillet bowl', time, steps: `Sauté aromatics, add ${base}, season, finish with lemon or herbs.` },
+    { title: 'Comfort soup', time, steps: `Simmer ${base} in stock or water, blend partly, add protein or beans.` },
+    { title: 'Fresh wrap plate', time, steps: `Chop ${base}, toss with a sharp dressing, serve in wraps or over grains.` }
+  ].map(r => ({ ...r, diet, missing: ['olive oil', 'salt', 'black pepper'] }));
+}
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+let current = [];
+function render() {
+  const items = parseIngredients($('ingredients').value);
+  current = recipes(items, $('diet').value, $('time').value);
+  $('recipes').innerHTML = current.map(r =>
+    `<article class="card"><h3>${escapeHtml(r.title)}</h3><p class="meta">${escapeHtml(r.diet)} · ${escapeHtml(r.time)}</p><p>${escapeHtml(r.steps)}</p><p>${items.map(i => `<span class="chip">${escapeHtml(i)}</span>`).join('')}</p><small class="pantry">Check pantry: ${escapeHtml(r.missing.join(', '))}</small></article>`
+  ).join('');
+  $('recipeStatus').textContent = `${current.length} recipes ready: ${current.map(r => r.title).join(', ')}.`;
+}
+$('cook').onclick = render;
+$('save').onclick = () => {
+  if (!current.length) render();
+  store.set('fridgefeast', current[0].title);
+  $('saved').textContent = current[0].title;
+};
+$('export').onclick = () => {
+  if (!current.length) render();
+  const nl = String.fromCharCode(10);
+  const blob = new Blob([current.map(r => r.title + nl + r.steps).join(nl + nl)], { type: 'text/plain' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'fridgefeast.txt';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 0);
+};
+$('saved').textContent = store.get('fridgefeast') || 'No favourite saved yet. Create recipes above, then choose Save favourite and it will appear here.';
+render();
+</script>
+</body>
+</html>
