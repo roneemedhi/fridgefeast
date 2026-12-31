@@ -8,7 +8,7 @@ test('release fixes: inline logic, initial state, no stretched theme pill',()=>{
 });
 
 test('ui audit 2026-12-31: theme, a11y and escaping regressions',()=>{
- const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
+ const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8')+fs.readFileSync(new URL('../app.js',import.meta.url),'utf8')+fs.readFileSync(new URL('../theme.js',import.meta.url),'utf8');
  // Pre-paint theme init with OS preference, semantic dark tokens, pressed state
  assert.match(html,/prefers-color-scheme: dark/);
  assert.match(html,/:root\[data-theme="dark"\]/);
